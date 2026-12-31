@@ -1,0 +1,7 @@
+node_modules/
+build/
+shots/
+docs/
+tex/*.png
+__pycache__/
+models/building.py
