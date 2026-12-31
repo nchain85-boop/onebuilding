@@ -208,5 +208,5 @@ async function start() {
 }
 start();
 // for tests and filming: ?hold stops the clock, then step it by hand
-window.oneBuilding = { S, run(s) { for (let i = 0; i < s * 30; i++) advance(1 / 30); indicator(); paint(); }, step(dt = 1 / 30) { advance(dt); plateQuiet(); paint(); }, call, visit, back, go, paint, settle() { for (let i = 0; i < 400; i++) advance(.05); paint(); }, stage: () => stage };
+window.oneBuilding = { S, run(s) { for (let i = 0; i < s * 30; i++) advance(1 / 30); indicator(); paint(); }, step(dt = 1 / 30) { advance(dt); plateQuiet(); paint(); }, call, visit, back, go, paint, settle() { for (let i = 0; i < 400; i++) advance(.05); paint(); }, stage: () => stage, homes };
 function plateQuiet() { indicator(); }

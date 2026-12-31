@@ -21,7 +21,7 @@ void main(){
 const FS = `#version 300 es
 precision highp float; precision highp sampler2DArray;
 in vec3 vP, vN, vC, vL, vLocal; in vec2 vUV, vLM; flat in float vY, vF; in vec4 vM; in float vA; out vec4 o;
-uniform sampler2DArray uTex; uniform sampler2D uL0, uL1; uniform vec3 uEye, uDoor[2]; uniform float uMap, uMix, uPaper, uLit, uDir, uExp, uDim;
+uniform sampler2DArray uTex; uniform sampler2D uL0, uL1; uniform vec3 uEye, uDoor[2]; uniform float uShow, uMap, uMix, uPaper, uLit, uDir, uExp, uDim;
 vec3 lin(vec3 c){ return mix(c/12.92, pow((c+.055)/1.055, vec3(2.4)), step(.04045, c)); }
 vec3 agx(vec3 v){
   const mat3 A = mat3(.856627153315983,.137318972929847,.11189821299995,.0951212405381588,.761241990602591,.0767994186031903,.0482516061458583,.101439036467562,.811302368396859);
@@ -45,6 +45,7 @@ void main(){
     vec3 r1=cross(dy,N), r2=cross(N,dx); float det=dot(dx,r1); N = normalize(abs(det)*N-sign(det)*(hx*r1+hy*r2)+1e-9*N);
   }
   vec3 L = vL*vL*4.; if(uMap>.5){ vec3 a=texture(uL0,vLM).rgb, b=texture(uL1,vLM).rgb; L = mix(a*a,b*b,uMix)*4.; }
+  if(uShow>.5&&uShow<1.5) base = vec3(.72); if(uShow>1.5) L = vec3(.62);
   float rough=vM.x, metal=vM.y, emit=vM.z*6.375, coat=vM.w;
   vec3 R = reflect(-V,N); float lum = dot(L,vec3(.3,.6,.1)), nv = clamp(dot(N,V),0.,1.);
   float front = smoothstep(-.25-rough*.4,.35+rough*.4,-R.y); vec3 sky = mix(vec3(.30,.33,.36),vec3(.46,.54,.64),smoothstep(-.3,.6,R.z));
@@ -54,7 +55,7 @@ void main(){
   env += vec3(1.,.85,.65)*sun; vec3 F0 = mix(vec3(.04),base,metal); float gl = 1.-rough;
   vec3 F = F0+(max(vec3(gl*gl*.55),F0)-F0)*pow(1.-nv,5.); F += coat*(.02+.22*pow(1.-nv,5.))*(1.-metal)*gl;
   vec3 c = base*L*(1.-metal)+F*env*(metal>.5?1.25:1.);
-  if(emit>0.) c += (layer==17.?lin(t.rgb):lin(vC))*emit;
+  if(uShow>1.5) c = base*.62; if(emit>0.&&uShow<1.5) c += (layer==17.?lin(t.rgb):lin(vC))*emit;
   if(vF==3.) c = mix(vec3(.10,.06,.03),vec3(2.6,1.0,.22),uLit); if(vF==4.) c = mix(vec3(.10,.06,.03),vec3(2.6,1.0,.22),step(.5,uDir)); if(vF==5.) c = mix(vec3(.10,.06,.03),vec3(2.6,1.0,.22),step(.5,-uDir));
   if(vF==6.) c += vec3(1.4,.6,.15)*uLit;
   if(vF==7.){  // the lift mirror sees the roofs across the road, and the far side of the landing
@@ -141,7 +142,7 @@ export async function createStage(canvas, onProgress = () => {}) {
   S.draw = st => {
     const W = canvas.width, H = canvas.height; gl.viewport(0, 0, W, H); gl.enable(gl.DEPTH_TEST); gl.disable(gl.CULL_FACE); gl.clearColor(.70, .805, .875, 1); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
     const vp = S.vp = viewProj(S.eye, S.at, S.fov, W / H), up = S.shift || 0; for (let i = 0; i < 4; i++) vp[i * 4 + 1] += up * vp[i * 4 + 3]; gl.useProgram(prog.p); S.tris = 0;
-    gl.uniformMatrix4fv(U.uVP, false, vp); gl.uniform3fv(U.uEye, S.eye); gl.uniform1f(U.uExp, st.exposure ?? 1.46); gl.uniform1f(U.uDim, 0);
+    gl.uniformMatrix4fv(U.uVP, false, vp); gl.uniform3fv(U.uEye, S.eye); gl.uniform1f(U.uExp, st.exposure ?? 1.46); gl.uniform1f(U.uDim, 0); gl.uniform1f(U.uShow, st.show || 0);
     gl.activeTexture(gl.TEXTURE1); gl.uniform1i(U.uL0, 1); gl.uniform1i(U.uL1, 2); gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D_ARRAY, tex); gl.uniform1i(U.uTex, 0);
     const reset = () => { gl.uniform1f(U.uT, 1); gl.uniform1f(U.uAll, 0); gl.uniform1f(U.uIn, 0); gl.uniform1f(U.uThing, -1); gl.uniform1f(U.uGate, 0); gl.uniform1f(U.uSpin, 0); gl.uniform1f(U.uMap, 0); gl.uniform1f(U.uPaper, 0); gl.uniform1f(U.uLit, 0); gl.uniform1f(U.uDir, 0); }; reset();
     const put = (name, x, z) => { const p = S.parts[name]; if (!p) return; gl.uniform3fv(U.uLo, p.lo); gl.uniform3fv(U.uSp, p.sp); gl.uniform3f(U.uOff, x, 0, z); gl.bindVertexArray(p.vao); gl.drawElements(gl.TRIANGLES, p.n, p.t, 0); S.tris += p.n / 3; };
@@ -157,7 +158,7 @@ export async function createStage(canvas, onProgress = () => {}) {
       for (const n of [nl, nr]) {
         const h = st.homes[n], sx = sideOf(n); gl.uniform1f(U.uT, h.t); gl.uniform1f(U.uIn, -sx);
         if (h.paper) gl.uniform1f(U.uPaper, PAPER_LAYER[h.paper]);
-        gl.uniform1f(U.uMap, 1); gl.uniform1f(U.uMix, smooth((h.t - .15) / .7)); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, S.parts[`light${n}-empty`]); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, S.parts[`light${n}-full`]); gl.activeTexture(gl.TEXTURE0);
+        gl.uniform1f(U.uMap, 1); gl.uniform1f(U.uMix, smooth((h.t - .2) / .72)); gl.activeTexture(gl.TEXTURE1); gl.bindTexture(gl.TEXTURE_2D, S.parts[`light${n}-empty`]); gl.activeTexture(gl.TEXTURE2); gl.bindTexture(gl.TEXTURE_2D, S.parts[`light${n}-full`]); gl.activeTexture(gl.TEXTURE0);
         put('shell' + n, 0, z); gl.uniform1f(U.uMap, 0); put('flat' + n, 0, z);
         if (h.thing && h.t > .6) { gl.uniform1f(U.uAll, 1); gl.uniform1f(U.uThing, h.thing); put(sx < 0 ? 'thingsL' : 'thingsR', 0, z); } reset();
       }

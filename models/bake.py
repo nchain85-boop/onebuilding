@@ -296,8 +296,11 @@ else:
     elif n not in (5, 6): arr(.76); mat_door(side, C({1: '#7c3a34', 2: '#d2553a', 3: '#6d5a86', 7: '#24375c', 8: '#33668b', 10: '#2f7f9a'}[n], .95))
     arr(0); full = new_since(b); bpy.context.view_layer.update(); bare = [o for o in perm if o.get('tout', 2) < 1]
     print('objects', len(full), '%.0fs' % (time.time()-t0), flush=True)
+    # pictures lie against the wall, so their shadow would be a black patch before they are hung: leave them out of the wall's light
+    hung = [o for o in full if o.name.split('.')[0] in ('pic', 'pic_frame', 'dot', 'bar', 'canvas', 'sky', 'sun_')]
+    if 'FULLMAP' in os.environ: save_map(bake_map(sh, 'f', boxes+bare+hung), 'light%d-full.webp' % n); sys.exit()
     if 'SHELLONLY' in os.environ: pass
-    elif 'KEEPMAPS' not in os.environ: save_map(bake_map(sh, 'e', boxes+full), 'light%d-empty.webp' % n); save_map(bake_map(sh, 'f', boxes+bare), 'light%d-full.webp' % n)
+    elif 'KEEPMAPS' not in os.environ: save_map(bake_map(sh, 'e', boxes+full), 'light%d-empty.webp' % n); save_map(bake_map(sh, 'f', boxes+bare+hung), 'light%d-full.webp' % n)
     parts = []
     if 'SHELLONLY' not in os.environ: d = collect(perm); parts.append((d, bake_vertices(d, perm+boxes+full)))
     if boxes and parts: d2 = collect(boxes); parts.append((d2, bake_vertices(d2, boxes+full)))
