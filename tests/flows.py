@@ -17,6 +17,8 @@ async def main():
             ok(await E('document.documentElement.scrollWidth<=innerWidth'), 'no sideways scrolling'); ok((s := await E(SMALL)) == [], f'buttons big enough {s}')
             await g.click('[data-floor="5"]'); await E('oneBuilding.run(1.3)'); await g.click('[data-floor="1"]'); ok(await E('oneBuilding.S.lift.queue.length') == 1, 'second floor waits its turn')
             await E(settle); ok(await E('oneBuilding.S.lift.floor') == 1, 'lift ends at 1'); ok(await g.inner_text('#ind') == '1', 'indicator says 1')
+            ok(await g.inner_text('#nl') in ('Flat 1', '1号'), 'the lift offers the flats on this floor'); await g.click('#nr'); await E(settle); ok(await E('oneBuilding.S.view.flat') == 2, 'its button opens the flat')
+            await g.click('[data-do=back]'); await E(settle); await g.click('[data-floor="3"]'); await E(settle); await g.screenshot(path=f'/tmp/lift{w}.png', timeout=90000); await g.mouse.click(w*.16 if w < 600 else w*.36, h*.38); await E(settle); ok(await E('oneBuilding.S.view.flat') == 5, 'tapping a front door opens the flat')
             await g.click('[data-do=back]'); await E(settle)
             await g.fill('#range', '1000'); await E(settle); ok(await E('Object.entries(oneBuilding.S.t).filter(e=>e[1]===1).length') == 8, 'eight homes full'); await g.fill('#range', '0'); await E(settle); ok(await E('Object.values(oneBuilding.S.t).every(v=>v===0)'), 'all empty again'); await g.fill('#range', '1000'); await E(settle)
             await g.mouse.click(w*.12 if w < 600 else w*.25, h*.4); await E(settle); ok(await E('oneBuilding.S.view.type') == 'flat', 'tapping a home visits it')

@@ -10,7 +10,7 @@ A concept by Tidewright. The building, the neighbours and the flats are invented
 
 - **Ride the lift.** Press a floor, or tap a landing. Buttons pressed during a ride wait their turn.
 - **Fill the building.** One drag moves everyone in. Inside a flat, the same drag works for that home alone.
-- **Meet the neighbours.** Tap any flat, then tap the dots.
+- **Meet the neighbours.** Tap any flat, its front door, or its button beside the lift, then tap the dots.
 - **Make a flat yours.** Wallpaper, front door, doormat words, name and something to stand outside. Save a picture or copy a link that brings it back.
 - **Ask to view** a flat that is to let.
 - **Caretaker's desk.** The other side of the counter: a key board showing which flats are free, and a book of viewings to confirm or turn down.

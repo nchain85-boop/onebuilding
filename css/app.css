@@ -34,6 +34,7 @@ h2{font-weight:900;font-size:21px;line-height:1.15}h2 span{font-weight:600}
 .sq{width:44px;height:44px;border-radius:50%;border:2px solid var(--ink);font-weight:900;font-size:18px;line-height:1;flex:none;display:grid;place-items:center}
 .go{background:var(--tile);color:#fff;min-height:48px;padding:4px 18px 0;border-radius:5px;font-size:16px;flex:1}.go.alt{background:none;color:var(--ink);box-shadow:inset 0 0 0 2px var(--ink)}
 .acts{display:flex;gap:8px;margin-top:12px;flex-wrap:wrap}
+.near{margin-top:10px}
 .tabs{display:flex;gap:0;margin:10px -14px 0;padding:0 14px;border-bottom:3px solid var(--red)}
 .tabs button{min-height:44px;padding:4px 11px 0;border-radius:5px 5px 0 0;font-size:15px}.tabs [aria-selected=true]{background:var(--red);color:#fff}
 .pick{display:flex;flex-wrap:wrap;gap:8px;padding-top:12px}

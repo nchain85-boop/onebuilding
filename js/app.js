@@ -79,7 +79,7 @@ const who = n => T(NEIGHBOURS[n].who);
 function plate() {
   const p = $('#plate'), v = S.view, active = document.activeElement?.closest?.('#plate') && (document.activeElement.id || document.activeElement.dataset.do || document.activeElement.dataset.floor); let h = '';
   if (v.type === 'building' || v.type === 'lift') {
-    h = `<div class="row sp"><div class="ind"><i class="up"></i><b id="ind"></b><i class="dn"></i></div><div class="btns">${buttons()}</div></div>${slider(S.g, 'empty', 'full', T('drag'))}${v.type === 'lift' ? `<button class="txt" data-do="back">${T('back')}</button>` : ''}`;
+    h = `<div class="row sp"><div class="ind"><i class="up"></i><b id="ind"></b><i class="dn"></i></div><div class="btns">${buttons()}</div></div>${slider(S.g, 'empty', 'full', T('drag'))}${v.type === 'lift' ? `<div class="acts near"><button class="go" id="nl"></button><button class="go" id="nr"></button></div><button class="txt" data-do="back">${T('back')}</button>` : ''}`;
   } else if (S.editing) h = editor();
   else {
     const n = v.flat, let_ = R.TO_LET.includes(n), gone = let_ && S.desk.let.includes(n) && !mineAt(n);
@@ -94,6 +94,7 @@ function plate() {
 }
 function indicator() {
   const l = S.lift, f = Math.round(l.pos), e = $('#ind'); if (!e) return; e.textContent = f; $('.ind .up').classList.toggle('on', l.dir > 0); $('.ind .dn').classList.toggle('on', l.dir < 0);
+  [['#nl', 2 * f - 1], ['#nr', 2 * f]].forEach(([q, n]) => { const b = $(q); if (b && b.dataset.visit !== String(n)) { b.dataset.visit = n; b.textContent = T('flat', { n }); } });
   const go = new Set([...l.queue, l.ride?.to]); document.querySelectorAll('.fl').forEach(b => { const n = +b.dataset.floor; b.classList.toggle('on', go.has(n)); if (n === f && !l.moving) b.setAttribute('aria-current', 'true'); else b.removeAttribute('aria-current'); });
 }
 function count() { const e = $('#count'); if (!e || S.view.type === 'flat') return; const n = R.ORDER.filter(i => R.livedIn(target(i))).length; e.textContent = !touched && n < 8 ? T('drag') : n === 8 ? '' : n ? T('homes', { n }) : T('none'); if (n === 8) e.textContent = T('all'); }
@@ -130,6 +131,7 @@ let sayT; function say(s) { const e = $('#say'); e.textContent = s; e.classList.
 $('#plate').addEventListener('click', async e => {
   const b = e.target.closest('button'); if (!b) return; const d = b.dataset;
   if (d.floor) return call(+d.floor);
+  if (d.visit) { snd.click(); return visit(+d.visit); }
   if (d.tab) { S.tab = d.tab; snd.click(); return go({ type: d.tab === 'paper' ? 'flat' : 'door', flat: S.home.flat, floor: R.floorOf(S.home.flat) }); }
   if (d.set) { S.home = R.home({ ...S.home, [d.set]: +d.v }); snd.click(); saveHome(); document.querySelectorAll(`[data-set="${d.set}"]`).forEach(q => q.setAttribute('aria-pressed', q === b)); return wake(); }
   const n = S.view.flat, step = q => visit((n - 1 + q + 10) % 10 + 1);
@@ -147,7 +149,7 @@ cv.addEventListener('pointercancel', () => { ptr = null; });
 cv.addEventListener('pointerup', e => {
   const p = ptr; ptr = null; if (!p || p.moved || !stage?.vp) return; const v = S.view; if (v.type === 'door') return;
   let best = null; for (let f = 1; f <= 5; f++) { const z = (f - 1) * R.FLOOR, a = project(stage.vp, [0, .6, z], innerWidth, innerHeight), b = project(stage.vp, [0, .6, z + 2.6], innerWidth, innerHeight); if (e.clientY < a[1] + 6 && e.clientY > b[1] - 6) best = f; } if (!best) return;
-  const l = project(stage.vp, [-1.85, 0, (best - 1) * R.FLOOR + 1.3], innerWidth, innerHeight)[0], r = project(stage.vp, [1.85, 0, (best - 1) * R.FLOOR + 1.3], innerWidth, innerHeight)[0];
+  const l = project(stage.vp, [-.84, 1.5, (best - 1) * R.FLOOR + 1.3], innerWidth, innerHeight)[0], r = project(stage.vp, [.84, 1.5, (best - 1) * R.FLOOR + 1.3], innerWidth, innerHeight)[0];
   if (S.editing) return; if (e.clientX < l) visit(2 * best - 1); else if (e.clientX > r) visit(2 * best); else { if (v.type !== 'lift') go({ type: 'lift', floor: Math.round(S.lift.pos) }); call(best); }
 });
 cv.addEventListener('wheel', e => { if (S.view.type !== 'flat' && S.view.type !== 'door') { const f = Math.round(S.lift.pos) - Math.sign(e.deltaY); if (!S.lift.ride && Math.abs(e.deltaY) > 20 && f >= 1 && f <= 5) call(f); } }, { passive: true });
